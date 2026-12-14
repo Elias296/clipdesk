@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ClipDesk">
+  <link rel="apple-touch-icon" href="../icon.png">
+  <title>ClipDesk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a84ff%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar glass">
+    <div class="brand"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="logo">▣</span> ClipDesk <span id="modeBadge" class="badge"></span></div>
+    <nav id="tabs">
+      <a href="#videothek" data-view="videothek">Videothek</a>
+      <a href="#planung" data-view="planung">Planung</a>
+      <a href="#statistiken" data-view="statistiken">Statistiken</a>
+      <a href="#einstellungen" data-view="einstellungen">Einstellungen</a>
+    </nav>
+  </header>
+  <div id="banners"></div>
+  <main id="view"></main>
+  <dialog id="modal" class="glass"><div id="modalBody"></div></dialog>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClipDesk – TikTok verbinden</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="view"><div class="section glass"><p id="msg">TikTok wird verbunden…</p></div></main>
+  <script type="module">
+    // Rückkehr vom TikTok-Login: Den Code an die GitHub Action im Daten-Repo geben, die ihn
+    // mit dem Client-Secret gegen Tokens tauscht. Das Secret kommt nie in den Browser.
+    import { createGitHub, createClipDesk } from './core.js';
+    const msg = document.getElementById('msg');
+    const q = new URLSearchParams(location.search);
+    try {
+      if (q.get('state') !== localStorage.getItem('clipdesk.oauthState')) throw new Error('Ungültiger Anmeldestatus, bitte Verbindung in den Einstellungen neu starten');
+      localStorage.removeItem('clipdesk.oauthState');
+      if (q.get('error')) throw new Error(`TikTok hat die Verbindung abgelehnt: ${q.get('error_description') || q.get('error')}`);
+      const cd = createClipDesk(createGitHub({ repo: 'Elias296/clipdesk-daten', token: localStorage.getItem('clipdesk.token') }));
+      await cd.connectTikTok(q.get('code'));
+      msg.innerHTML = 'Verbindung gestartet. In etwa einer Minute steht in den Einstellungen „Verbunden“. <a href="./#einstellungen">Zu den Einstellungen</a>';
+    } catch (err) {
+      msg.innerHTML = `${err.message.replace(/[<>&]/g, '')} <a href="./#einstellungen">Zurück</a>`;
+    }
+  </script>
+</body>
+</html>
