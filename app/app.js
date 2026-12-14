@@ -27,11 +27,22 @@ let planView = 'kalender';
 // Medien aus dem privaten Repo als Objekt-URL (im Speicher zwischengespeichert).
 const mediaCache = new Map();
 function mediaUrl(path, type) {
-  if (!mediaCache.has(path)) mediaCache.set(path, cd.media(path).then(buf => URL.createObjectURL(new Blob([buf], { type }))));
+  if (!mediaCache.has(path)) {
+    const p = cd.media(path).then(buf => URL.createObjectURL(new Blob([buf], { type })));
+    p.catch(() => mediaCache.delete(path)); // Fehler nicht merken, beim nächsten Anzeigen neu laden
+    mediaCache.set(path, p);
+  }
   return mediaCache.get(path);
 }
-function loadThumbs() {
-  document.querySelectorAll('img[data-thumb]').forEach(async img => { img.src = await mediaUrl(img.dataset.thumb, 'image/jpeg'); });
+// Nacheinander laden: GitHub bremst viele gleichzeitige API-Anfragen aus.
+async function loadThumbs() {
+  for (const img of document.querySelectorAll('img[data-thumb]')) {
+    try {
+      img.src = await mediaUrl(img.dataset.thumb, 'image/jpeg');
+    } catch (err) {
+      console.error(`Vorschau ${img.dataset.thumb}:`, err.message);
+    }
+  }
 }
 async function download(path, name, type) {
   const a = Object.assign(document.createElement('a'), { href: await mediaUrl(path, type), download: name });
