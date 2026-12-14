@@ -211,6 +211,7 @@ async function openClip(id) {
       ${s.timezone !== config.defaultTimezone ? `<br><span class="muted">= ${fmtDateTime(s.scheduled_at)} ${esc(config.defaultTimezone)}</span>` : ''}</p>
       ${s.status === 'local' && s.mode === 'auto' ? '<p class="warnline">Nur vorgemerkt: Erst nach deiner Bestätigung postet GitHub den Clip zum Termin.</p>' : ''}
       ${s.status === 'confirmed' ? `<p class="muted">Bestätigt am ${fmtDateTime(s.confirmed_at)} · Sichtbarkeit: ${esc(PRIVACY[s.privacy_level] ?? s.privacy_level)}. GitHub prüft alle 30 Minuten, der Post geht also bis zu etwa 30 Minuten nach dem Termin raus. Dein Laptop muss dafür nicht an sein.</p>` : ''}
+      ${s.status === 'confirmed' && Date.parse(s.scheduled_at) <= Date.now() ? '<div class="row"><button id="btnRunNow" class="primary">Jetzt an TikTok übergeben</button></div>' : ''}
       ${s.publish_id ? `<p class="muted">TikTok publish_id: ${esc(s.publish_id)} · Status: ${esc(s.provider_status)}</p>` : ''}
       ${s.error ? `<p class="warnline">${esc(s.error)}</p>` : ''}`;
   }
@@ -318,6 +319,7 @@ async function openClip(id) {
   });
   $('#btnUnschedule')?.addEventListener('click', async () => { await run(() => cd.deleteSchedule(c.id), 'Termin gelöscht'); reopen(); });
   $('#btnConfirm')?.addEventListener('click', () => openConfirm(c));
+  $('#btnRunNow')?.addEventListener('click', () => run(() => cd.requestPublishRun(), 'Gestartet – in 1–2 Minuten ist der Post bei TikTok (Seite dann neu laden)'));
   $('#btnLink').addEventListener('click', async () => { await run(() => cd.linkTikTok(c.id, $('#tUrl').value), 'Post zugeordnet'); reopen(); });
   $('#mForm')?.addEventListener('submit', async e => {
     e.preventDefault();
